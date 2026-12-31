@@ -3,7 +3,6 @@ import type { FeatureCollection, Point, Polygon, MultiPolygon } from 'geojson'
 import { type ExpressionSpecification, LngLatBounds, Map as MapLibre, NavigationControl, setWorkerUrl, type StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { HEAT_COLORS, heatSteps, STEP_RATIO } from './heatScale.ts'
 import type { HeatRow } from './types.ts'
 
 setWorkerUrl(workerUrl)
@@ -97,8 +96,9 @@ function addLayers(heat: FeatureCollection<Point>) {
       'heatmap-weight': heatWeight(),
       'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 9, 7, 12, 16, 15, 42, 17, 110],
       'heatmap-intensity': ['interpolate', ['exponential', 2], ['zoom'], 9, 0.01, 12, 0.07, 15, 0.45, 17, 0.9],
-      'heatmap-color': ['step', ['heatmap-density'], 'rgba(0,0,0,0)', ...heatSteps] as ExpressionSpecification,
-      'heatmap-opacity': 0.85,
+      'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
+        0, 'rgba(240,128,176,0)', 0.012, 'rgba(240,128,176,0.35)', 0.1, 'rgba(226,75,142,0.65)',
+        0.4, 'rgba(179,18,95,0.82)', 1, 'rgba(92,4,48,0.92)'],
     },
   }, firstLabel)
   // Fade everything outside the selected zip; tinting the zip itself would shift its heat colors.
@@ -136,10 +136,7 @@ onBeforeUnmount(() => { gone = true; map?.remove() })
     <p v-if="status === 'loading'" class="message">Loading map…</p>
     <p v-else-if="status === 'failed'" class="message" role="alert">The map didn't load. Reload the page to try again.</p>
     <div v-else class="legend">
-      <span>Fewer permits</span>
-      <span class="steps" aria-hidden="true"><i v-for="c in HEAT_COLORS" :key="c" :style="{ background: c }" /></span>
-      <span>More</span>
-      <span class="scale">Each step is about {{ STEP_RATIO }}× the one before</span>
+      <span>Fewer permits</span><i aria-hidden="true" /><span>More</span>
     </div>
   </section>
 </template>
@@ -149,10 +146,11 @@ onBeforeUnmount(() => { gone = true; map?.remove() })
 .canvas { position: absolute; inset: 0; }
 .message { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; }
 .legend {
-  position: absolute; top: 12px; left: 12px; display: grid; grid-template-columns: repeat(3, auto); align-items: center; gap: 2px 8px; padding: 8px 12px 6px;
+  position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 8px 12px 6px;
   border-radius: 4px; background: var(--paper); font-size: 0.875rem;
 }
-.steps { display: flex; margin-top: -2px; }
-.steps i { width: 20px; height: 12px; }
-.scale { grid-column: 1 / -1; color: #55534a; font-size: 0.8125rem; }
+.legend i {
+  width: 96px; height: 10px; margin-top: -2px; border-radius: 2px;
+  background: linear-gradient(90deg, #f7d3e2, #e24b8e, #b3125f, #5c0430);
+}
 </style>
