@@ -5,5 +5,5 @@
     "strict": true, "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true,
     "noUnusedLocals": true, "noUnusedParameters": true, "verbatimModuleSyntax": true, "erasableSyntaxOnly": true
   },
-  "include": ["src", "scripts", "tests", "vite.config.ts"]
+  "include": ["src", "scripts", "tests", "a11y", "vite.config.ts", "playwright.config.ts"]
 }

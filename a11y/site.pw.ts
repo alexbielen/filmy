@@ -1,0 +1,94 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+
+const zipField = (page: Page) => page.getByLabel('Your zip code')
+
+async function lookUp(page: Page, zip: string) {
+  await zipField(page).fill(zip)
+  await page.keyboard.press('Enter')
+}
+
+async function expectNoViolations(page: Page) {
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_22_AA).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+}
+
+test.beforeEach(async ({ page }) => {
+  // The site works without the street basemap, so tests don't depend on someone else's server.
+  await page.route('**/tiles.openfreemap.org/**', (r) => r.abort())
+  await page.goto('/')
+  await page.getByText('Fewer film shoots').waitFor()
+})
+
+test('has no automatically detectable WCAG 2.2 AA violations', async ({ page }) => {
+  await expectNoViolations(page)
+  await page.getByText('How this is counted').click()
+  await expectNoViolations(page)
+  await lookUp(page, '90210')
+  await expectNoViolations(page)
+  await lookUp(page, '11222')
+  await page.getByText('Show as a table').click()
+  await expectNoViolations(page)
+})
+
+test('explains a bad zip code and moves focus to it', async ({ page }) => {
+  await zipField(page).fill('90210')
+  await page.getByRole('button', { name: 'Look up' }).click()
+  await expect(page.getByRole('alert')).toHaveText(/90210 isn't a New York City zip code/)
+  await expect(zipField(page)).toBeFocused()
+  await expect(zipField(page)).toHaveAttribute('aria-invalid', 'true')
+  await expect(zipField(page)).toHaveAccessibleDescription(/isn't a New York City zip code/)
+})
+
+test('announces a short summary of the result', async ({ page }) => {
+  await lookUp(page, '11222')
+  await expect(page.getByRole('status')).toHaveText(/^11222, Brooklyn: about [\d,]+ film shoots per year, .+\. Rank \d+ of 177\.$/)
+})
+
+test('keeps focus on the page after clearing a result', async ({ page }) => {
+  await lookUp(page, '11222')
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await expect(zipField(page)).toBeFocused()
+})
+
+test('dismisses a permit type tooltip with Escape', async ({ page }) => {
+  const tip = page.locator('[role=tooltip]').first()
+  await zipField(page).focus()
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(tip).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(tip).toBeHidden()
+})
+
+test('describes the map in words', async ({ page }) => {
+  await expect(page.getByRole('region', { name: 'Heat map of film shoots' })).toContainText(/The busiest zip codes are \d{5} in \w+/)
+})
+
+test('has targets of at least 24 pixels', async ({ page }) => {
+  await lookUp(page, '11222')
+  // Links inside a sentence are exempt; the only others belong to the map's credit line.
+  const small = await page.locator('button:visible, summary:visible, label:visible, input[inputmode]:visible').evaluateAll((all) =>
+    all.filter((e) => e.getAttribute('for') !== 'zip').flatMap((e) => {
+      const { width, height } = e.getBoundingClientRect()
+      return width < 24 || height < 24 ? [`${e.textContent?.trim()} ${width}x${height}`] : []
+    }))
+  expect(small).toEqual([])
+})
+
+test('fits a 320 pixel wide screen without sideways scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await lookUp(page, '11222')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+})
+
+test('stays readable with WCAG text spacing', async ({ page }) => {
+  await lookUp(page, '11222')
+  await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important }' })
+  const cut = await page.locator('main :is(h1, h2, p, dt, dd, button, summary, label)').evaluateAll((all) =>
+    all.filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).position !== 'absolute')
+      .map((e) => e.textContent?.trim()))
+  expect(cut).toEqual([])
+})

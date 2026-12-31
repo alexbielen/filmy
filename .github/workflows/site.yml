@@ -40,6 +40,7 @@ jobs:
         if: github.event_name != 'push'
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm test:a11y
 
       - name: Commit if anything changed
         if: github.event_name != 'push'

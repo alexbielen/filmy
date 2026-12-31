@@ -33,6 +33,13 @@ The script prints how many blocks it placed; `SHOW_MISSED=1 pnpm build-data` lis
 The same workflow publishes the site to GitHub Pages after every push to `main` and every data refresh. In a new
 repository, first set Settings > Pages > Source to "GitHub Actions".
 
+## Accessibility
+
+The site aims for WCAG 2.2 AA. After `pnpm build`, `pnpm test:a11y` checks it at desktop and phone sizes with axe,
+plus tests for focus, screen reader announcements, target size, narrow screens and text spacing. It needs Google
+Chrome, and the site isn't deployed if it fails. Automated checks can't find everything, so also try changes with a
+keyboard and a screen reader.
+
 ## How permits are counted
 
 - Each permit counts as one shoot, once in every zip code it names. Visitors can filter by permit type; all start on.
