@@ -123,30 +123,21 @@ function clear() {
         <p>
           The numbers come from
           <a href="https://data.cityofnewyork.us/City-Government/Film-Permits/tg4x-b46p">NYC's film permit records</a>.
-          Each permit counts as one shoot. Theater load-ins are left out, since nothing is being filmed.
-          A permit that covers several zip codes counts once in each, unless its streets are all over a mile from
-          that zip.
+          Each permit counts as one film shoot in every zip code it covers. Theater load-ins are left out.
         </p>
         <ul>
           <li v-for="type in data!.types" :key="type">
             <b>{{ typeInfo(type).label }}:</b> {{ typeInfo(type).description }}
           </li>
         </ul>
-        <p>
-          We compare with the median, the middle value when everything is lined up in order, because a few extremes
-          distort an average. A handful of zip codes get hundreds of shoots a year while most get only a few, so an
-          average would make most neighborhoods look quiet. Lengths work the same way: a few permits run for
-          a week or more, but most last less than a day. The median zip is the middle one of all
-          {{ Object.keys(stats.zips).length }} zip code areas.
-        </p>
-        <p>
-          Length runs from a permit's start time to its end time, which includes setup and cleanup.
-          Permits with missing or impossible times are left out of it.
-        </p>
+        <p>We compare with the median because a few very busy zip codes would inflate an average.</p>
+        <p>Length includes setup and cleanup. Permits with missing or impossible times are left out.</p>
         <p>
           The map spreads each permit evenly over the blocks where it held parking.
-          {{ (stats.permits - stats.mapped).toLocaleString() }} of {{ stats.permits.toLocaleString() }}
-          permits couldn't be matched to a street, so they aren't on the map.
+          <template v-if="stats.permits > stats.mapped">
+            It leaves out {{ (stats.permits - stats.mapped).toLocaleString() }} of
+            {{ stats.permits.toLocaleString() }} permits that couldn't be matched to a street.
+          </template>
         </p>
       </details>
     </main>
