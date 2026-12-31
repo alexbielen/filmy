@@ -9,8 +9,3 @@ export const oneDecimal = (n: number) => n.toLocaleString('en-US', { maximumFrac
 
 export const monthName = (month: string, style: 'long' | 'short' = 'long') =>
   new Date(`${month}-15T00:00:00Z`).toLocaleDateString('en-US', { month: style, year: 'numeric', timeZone: 'UTC' })
-
-export function ordinal(n: number): string {
-  const suffix = { one: 'st', two: 'nd', few: 'rd', other: 'th' } as Record<string, string>
-  return n + suffix[new Intl.PluralRules('en-US', { type: 'ordinal' }).select(n)]
-}

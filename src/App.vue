@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import CityFacts from './CityFacts.vue'
-import { nounFor, SHOOTING } from './permitTypes.ts'
+import { nounFor, SHOOTING, typeInfo } from './permitTypes.ts'
 import { summarize } from './stats.ts'
 import TypeFilter from './TypeFilter.vue'
 import type { Dataset } from './types.ts'
@@ -92,9 +92,13 @@ function clear() {
           The numbers come from
           <a href="https://data.cityofnewyork.us/City-Government/Film-Permits/tg4x-b46p">NYC's film permit records</a>.
           A permit that covers several zip codes counts once in each, unless its streets are all over a mile from
-          that zip. "Theater" permits are for loading shows in and out, and "City property" permits are for filming on
-          property the city owns.
+          that zip.
         </p>
+        <ul>
+          <li v-for="type in data!.types" :key="type">
+            <b>{{ typeInfo(type).label }}:</b> {{ typeInfo(type).description }}
+          </li>
+        </ul>
         <p>
           We compare with the median, the middle value when everything is lined up in order, because a few extremes
           distort an average. A handful of zip codes get hundreds of permits a year while most get only a few, so an
@@ -140,6 +144,7 @@ button[type='submit']:disabled { opacity: 0.6; cursor: default; }
 .method { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--notice-rule); font-size: 0.9375rem; }
 .method summary { font-weight: 700; cursor: pointer; }
 .method p { margin-top: 10px; }
+.method ul { display: grid; gap: 4px; margin: 10px 0 0; padding-left: 18px; }
 .method a { color: inherit; }
 @media (max-width: 800px) {
   .layout { display: block; height: auto; }
