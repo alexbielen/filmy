@@ -7,7 +7,7 @@ import type { HeatRow } from './types.ts'
 
 setWorkerUrl(workerUrl)
 
-const { selected, types } = defineProps<{ selected?: string; types: number[] }>()
+const { selected, types } = defineProps<{ selected?: string; types: number[]; summary: string }>()
 const emit = defineEmits<{ pick: [zip: string] }>()
 
 type Zips = FeatureCollection<Polygon | MultiPolygon, { zip: string }>
@@ -65,6 +65,7 @@ onMounted(async () => {
     }
     map = new MapLibre({
       container: el.value!, style, bounds: NYC, minZoom: 8.5, maxZoom: 17,
+      locale: { 'Map.Title': 'Interactive map. Arrow keys move it, plus and minus zoom.' },
       dragRotate: false, pitchWithRotate: false,
       cooperativeGestures: matchMedia('(max-width: 800px)').matches,
     })
@@ -132,6 +133,7 @@ onBeforeUnmount(() => { gone = true; map?.remove() })
 
 <template>
   <section class="wrap" aria-label="Heat map of film shoots in New York City">
+    <p class="sr-only">{{ summary }}</p>
     <div ref="el" class="canvas" />
     <p v-if="status === 'loading'" class="message">Loading map…</p>
     <p v-else-if="status === 'failed'" class="message" role="alert">The map didn't load. Reload the page to try again.</p>

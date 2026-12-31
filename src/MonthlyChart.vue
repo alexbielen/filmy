@@ -27,12 +27,12 @@ function column(i: number, v: number) {
 const years = computed(() => months.flatMap((m, i) => (m.endsWith('-01') ? [{ year: m.slice(0, 4), x: LEFT + i * slot.value + 1 }] : [])))
 
 const active = ref<number>()
-function onKey(e: KeyboardEvent) {
-  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key]
-  if (!step) return
-  e.preventDefault()
-  active.value = Math.min(months.length - 1, Math.max(0, (active.value ?? (step > 0 ? -1 : months.length)) + step))
-}
+const summary = computed(() => {
+  const max = Math.max(...values)
+  return `Column chart of film shoots each month from ${monthName(months[0])} to ${monthName(months.at(-1)!)}. `
+    + `The average is ${oneDecimal(average)} and the busiest month was ${monthName(months[values.indexOf(max)])}, with ${max}. `
+    + 'The table below lists every month.'
+})
 const readout = computed(() => {
   const i = active.value
   return i === undefined ? '' : `${values[i]} in ${monthName(months[i])}`
@@ -43,15 +43,14 @@ const readout = computed(() => {
   <figure>
     <figcaption>
       <span class="title">Film shoots each month</span>
-      <span class="readout" aria-live="polite">
+      <span class="readout">
         <template v-if="readout">{{ readout }}</template>
         <template v-else><span class="dash" aria-hidden="true" /> average {{ oneDecimal(average) }}</template>
       </span>
     </figcaption>
     <svg
-      :viewBox="`0 0 ${W} ${H}`" role="img" tabindex="0"
-      :aria-label="`Column chart of film shoots each month from ${monthName(months[0])} to ${monthName(months.at(-1)!)}. Use the arrow keys to read each month.`"
-      @keydown="onKey" @pointerleave="active = undefined" @blur="active = undefined"
+      :viewBox="`0 0 ${W} ${H}`" role="img" :aria-label="summary"
+      @pointerleave="active = undefined"
     >
       <g class="grid">
         <line :x1="LEFT" :x2="W" :y1="TOP" :y2="TOP" />
@@ -97,7 +96,7 @@ path.active { fill: var(--hot); }
 .average { stroke: var(--hot); stroke-width: 1.5; stroke-dasharray: 6 4; pointer-events: none; }
 rect { touch-action: pan-y; }
 details { margin-top: 8px; font-size: 0.875rem; }
-summary { cursor: pointer; }
+summary { padding: 3px 0; cursor: pointer; }
 .scroll { max-height: 220px; margin-top: 8px; overflow-y: auto; }
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 4px 0; border-bottom: 1px solid var(--notice-rule); text-align: left; font-weight: 400; }

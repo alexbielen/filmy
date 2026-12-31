@@ -17,7 +17,7 @@ const perMonth = computed(() => stats.city.medianTotal / stats.months.length)
     </p>
     <p>
       The map shows {{ stats.mapped.toLocaleString() }} film shoots from {{ monthName(stats.months[0]) }} to
-      {{ monthName(stats.months.at(-1)!) }}. Click any zip code to see its numbers.
+      {{ monthName(stats.months.at(-1)!) }}. Enter a zip code or click one on the map to see its numbers.
     </p>
   </section>
 </template>

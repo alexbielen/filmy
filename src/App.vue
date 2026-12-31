@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import CityFacts from './CityFacts.vue'
+import { asShown, count, oneDecimal } from './format.ts'
 import { typeInfo } from './permitTypes.ts'
 import { summarize } from './stats.ts'
 import TypeFilter from './TypeFilter.vue'
 import type { Dataset } from './types.ts'
-import { cleanZip, findZip } from './zip.ts'
+import { cleanZip, compareToCity, findZip } from './zip.ts'
 import ZipFacts from './ZipFacts.vue'
 
 const ShootMap = defineAsyncComponent(() => import('./ShootMap.vue'))
@@ -17,9 +18,34 @@ const input = ref('')
 const error = ref('')
 const selected = ref<{ zip: string; entered: string }>()
 const panel = useTemplateRef('panel')
+const zipField = useTemplateRef('zipField')
 
 const stats = computed(() => data.value && summarize(data.value, new Set(types.value)))
 const zipStats = computed(() => selected.value && stats.value?.zips[selected.value.zip])
+
+/** One sentence for screen readers when the numbers change, instead of reading out the whole panel. */
+const announcement = computed(() => {
+  if (!stats.value || !types.value.length || error.value) return ''
+  if (!selected.value || !zipStats.value) {
+    return `Showing all of New York City: ${stats.value.mapped.toLocaleString()} film shoots on the map.`
+  }
+  const { perYear, cityPerYear } = compareToCity(zipStats.value, stats.value)
+  const difference = asShown(perYear) - asShown(cityPerYear)
+  const versus = count(Math.abs(difference)) === '0'
+    ? 'the same as the median zip code'
+    : `${count(Math.abs(difference))} ${difference > 0 ? 'more' : 'fewer'} than the median zip code`
+  return `${selected.value.entered}, ${zipStats.value.borough}: about ${count(perYear)} film shoots per year, `
+    + `${versus}. Rank ${zipStats.value.rank} of ${Object.keys(stats.value.zips).length}.`
+})
+
+/** The map's main message in words, for people who can't see it. */
+const mapSummary = computed(() => {
+  if (!stats.value || !types.value.length) return ''
+  const busiest = Object.entries(stats.value.zips).sort(([, a], [, b]) => b.total - a.total).slice(0, 5)
+  const list = busiest.map(([zip, z]) => `${zip} in ${z.borough} with ${oneDecimal(z.total)}`)
+  return `The busiest zip codes are ${list.slice(0, -1).join(', ')} and ${list.at(-1)} film shoots. `
+    + 'Enter a zip code in the zip code field to hear its numbers.'
+})
 
 fetch(`${import.meta.env.BASE_URL}data/permits.json`)
   .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
@@ -41,6 +67,7 @@ function lookUp() {
   // Clear any earlier result, so a mistyped zip never sits above another zip's numbers.
   selected.value = 'zip' in found ? found : undefined
   error.value = 'error' in found ? found.error : ''
+  if (error.value) zipField.value?.focus()
 }
 
 async function pickFromMap(zip: string) {
@@ -48,13 +75,17 @@ async function pickFromMap(zip: string) {
   lookUp()
   await nextTick()
   // On phones the panel sits above the map, so bring the answer into view.
-  if (matchMedia('(max-width: 800px)').matches) panel.value?.scrollIntoView({ behavior: 'smooth' })
+  if (matchMedia('(max-width: 800px)').matches) panel.value?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    })
 }
 
 function clear() {
   selected.value = undefined
   input.value = ''
   error.value = ''
+  // The Clear button is about to disappear, so give keyboard focus somewhere to go.
+  zipField.value?.focus()
 }
 </script>
 
@@ -67,8 +98,8 @@ function clear() {
         <label for="zip">Your zip code</label>
         <div class="field">
           <input
-            id="zip" :value="input" inputmode="numeric" autocomplete="postal-code" @input="onInput"
-            :aria-invalid="!!error" aria-describedby="zip-error"
+            id="zip" ref="zipField" :value="input" inputmode="numeric" autocomplete="postal-code" @input="onInput"
+            :aria-invalid="!!error" :aria-describedby="error ? 'zip-error' : undefined"
           />
           <button type="submit" :disabled="!data">Look up</button>
         </div>
@@ -76,9 +107,10 @@ function clear() {
       </form>
 
       <p v-if="failed" role="alert">The permit numbers didn't load. Reload the page to try again.</p>
+      <p class="sr-only" role="status">{{ announcement }}</p>
       <TypeFilter v-if="data" v-model="types" :data="data" />
       <p v-if="data && !types.length" class="empty">Choose at least one permit type to see its numbers.</p>
-      <div v-else-if="stats" aria-live="polite">
+      <div v-else-if="stats">
         <ZipFacts
           v-if="selected && zipStats" :key="selected.entered" :zip="selected.zip" :entered="selected.entered"
           :data="zipStats" :stats="stats" @clear="clear"
@@ -118,7 +150,7 @@ function clear() {
         </p>
       </details>
     </main>
-    <ShootMap class="map" :selected="selected?.zip" :types="types" @pick="pickFromMap" />
+    <ShootMap class="map" :selected="selected?.zip" :types="types" :summary="mapSummary" @pick="pickFromMap" />
   </div>
 </template>
 
@@ -143,7 +175,7 @@ button[type='submit']:disabled { opacity: 0.6; cursor: default; }
 .error:not(:empty) { margin-top: 8px; }
 .empty { margin-top: 24px; font-size: 1.125rem; }
 .method { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--notice-rule); font-size: 0.9375rem; }
-.method summary { font-weight: 700; cursor: pointer; }
+.method summary { padding: 4px 0; font-weight: 700; cursor: pointer; }
 .method p { margin-top: 10px; }
 .method ul { display: grid; gap: 4px; margin: 10px 0 0; padding-left: 18px; }
 .method a { color: inherit; }

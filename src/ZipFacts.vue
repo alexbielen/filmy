@@ -23,7 +23,7 @@ const plural = (n: string) => (n === '1' ? 'shoot' : 'shoots')
 
     <div>
       <p class="hero">
-        <span class="number">{{ data.total ? '~' : '' }}{{ count(c.perYear) }}</span>
+        <span class="number"><template v-if="data.total"><span aria-hidden="true">~</span><span class="sr-only">About </span></template>{{ count(c.perYear) }}</span>
         film {{ plural(count(c.perYear)) }} per year
       </p>
       <p class="versus">

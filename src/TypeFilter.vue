@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { typeInfo } from './permitTypes.ts'
 import type { Dataset } from './types.ts'
 
@@ -11,19 +11,27 @@ const rows = computed(() => {
   for (const [type] of data.permits) n[type]++
   return data.types.map((type, i) => ({ type, count: n[i], ...typeInfo(type) }))
 })
+
+// Escape hides an open explanation until the pointer or focus moves to another row.
+const dismissed = ref(false)
+const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismissed.value = true }
+onMounted(() => addEventListener('keydown', onKey))
+onBeforeUnmount(() => removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <fieldset>
+  <fieldset :class="{ dismissed }">
     <legend>Permit types</legend>
-    <div v-for="(row, i) in rows" :key="row.type" class="row">
+    <div v-for="(row, i) in rows" :key="row.type" class="row"
+      @pointerenter="dismissed = false" @focusin="dismissed = false"
+    >
       <label>
         <input
           v-model="selected" type="checkbox" :value="i"
           :aria-describedby="row.description ? `type-${i}` : undefined"
         />
         <span>{{ row.label }}</span>
-        <span class="count">{{ row.count.toLocaleString() }}</span>
+        <span class="count">{{ row.count.toLocaleString() }}<span class="sr-only"> permits</span></span>
       </label>
       <p v-if="row.description" :id="`type-${i}`" role="tooltip">{{ row.description }}</p>
     </div>
@@ -48,4 +56,5 @@ input { flex: none; width: 18px; height: 18px; margin: -2px 0 0; accent-color: v
   /* Don't cover the next row's tooltip with the focused one's. */
   fieldset:hover .row:not(:hover) [role='tooltip'] { visibility: hidden; }
 }
+fieldset.dismissed .row [role='tooltip'] { visibility: hidden; }
 </style>
