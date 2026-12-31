@@ -24,7 +24,7 @@ const plural = (n: string) => (n === '1' ? 'shoot' : 'shoots')
     <div>
       <p class="hero">
         <span class="number">{{ data.total ? '~' : '' }}{{ count(c.perYear) }}</span>
-        {{ plural(count(c.perYear)) }} per year
+        film {{ plural(count(c.perYear)) }} per year
       </p>
       <p class="versus">
         <template v-if="count(Math.abs(difference)) === '0'">The same as the median zip code</template>
@@ -51,12 +51,12 @@ const plural = (n: string) => (n === '1' ? 'shoot' : 'shoots')
           <dd><b>{{ oneDecimal(data.medianHours) }}</b> hours</dd>
           <dd v-if="stats.city.medianHours !== null" class="note">Citywide: {{ oneDecimal(stats.city.medianHours) }}</dd>
         </template>
-        <dd v-else>No timed shoots</dd>
+        <dd v-else>No timed film shoots</dd>
       </div>
     </dl>
 
     <p>
-      {{ data.total ? data.total.toLocaleString() : 'No' }} {{ plural(String(data.total)) }} since
+      {{ data.total ? data.total.toLocaleString() : 'No' }} film {{ plural(String(data.total)) }} since
       {{ monthName(stats.months[0]) }}.
     </p>
 

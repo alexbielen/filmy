@@ -42,7 +42,7 @@ const readout = computed(() => {
 <template>
   <figure>
     <figcaption>
-      <span class="title">Shoots each month</span>
+      <span class="title">Film shoots each month</span>
       <span class="readout" aria-live="polite">
         <template v-if="readout">{{ readout }}</template>
         <template v-else><span class="dash" aria-hidden="true" /> average {{ oneDecimal(average) }}</template>
@@ -50,7 +50,7 @@ const readout = computed(() => {
     </figcaption>
     <svg
       :viewBox="`0 0 ${W} ${H}`" role="img" tabindex="0"
-      :aria-label="`Column chart of shoots each month from ${monthName(months[0])} to ${monthName(months.at(-1)!)}. Use the arrow keys to read each month.`"
+      :aria-label="`Column chart of film shoots each month from ${monthName(months[0])} to ${monthName(months.at(-1)!)}. Use the arrow keys to read each month.`"
       @keydown="onKey" @pointerleave="active = undefined" @blur="active = undefined"
     >
       <g class="grid">
@@ -71,9 +71,9 @@ const readout = computed(() => {
     </svg>
     <details>
       <summary>Show as a table</summary>
-      <div class="scroll" tabindex="0" role="region" aria-label="Shoots each month">
+      <div class="scroll" tabindex="0" role="region" aria-label="Film shoots each month">
         <table>
-          <thead><tr><th scope="col">Month</th><th scope="col">Shoots</th></tr></thead>
+          <thead><tr><th scope="col">Month</th><th scope="col">Film shoots</th></tr></thead>
           <tbody>
             <tr v-for="(v, i) in values" :key="months[i]"><th scope="row">{{ monthName(months[i]) }}</th><td>{{ v }}</td></tr>
           </tbody>

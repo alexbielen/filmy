@@ -136,7 +136,7 @@ onBeforeUnmount(() => { gone = true; map?.remove() })
     <p v-if="status === 'loading'" class="message">Loading map…</p>
     <p v-else-if="status === 'failed'" class="message" role="alert">The map didn't load. Reload the page to try again.</p>
     <div v-else class="legend">
-      <span>Fewer shoots</span><i aria-hidden="true" /><span>More</span>
+      <span>Fewer film shoots</span><i aria-hidden="true" /><span>More</span>
     </div>
   </section>
 </template>
