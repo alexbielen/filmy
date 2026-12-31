@@ -1,6 +1,6 @@
 // Turns the raw permit CSV plus city geometry into the static JSON the site loads.
 //   node scripts/build-data.ts [permits.csv]   (defaults to the newest CSV in data/)
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson'
 import mapshaper from 'mapshaper'
@@ -43,7 +43,8 @@ function inside([x, y]: Point, rings: number[][][]): boolean {
 const areaAt = (p: Point) => areas.features.find(({ geometry: g }) =>
   (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).some((rings) => inside(p, rings)))?.properties.modzcta
 
-const permits = parsePermits(readFileSync(csvPath, 'utf8'))
+// Sorted so the same permits always produce the same files, whatever order they came in.
+const permits = parsePermits(readFileSync(csvPath, 'utf8')).sort((a, b) => Number(a.id) - Number(b.id))
 
 // --- Place every permit's blocks on the street map ------------------------
 const index = new StreetIndex(centerline)
@@ -206,6 +207,21 @@ const simplified = await mapshaper.applyCommands(
 )
 
 const out = join(root, 'public/data')
+
+// This also runs unattended, so refuse to replace good data with a bad download.
+const PLACED_MINIMUM = 0.9
+const SHRINK_LIMIT = 0.9
+if (blocksFound < blockCount * PLACED_MINIMUM) {
+  throw new Error(`Only ${blocksFound} of ${blockCount} blocks were found on the street map`)
+}
+const published = join(out, 'permits.json')
+if (existsSync(published) && !process.env.ALLOW_SHRINK) {
+  const before = (JSON.parse(readFileSync(published, 'utf8')) as Dataset).permits.length
+  if (counted.length < before * SHRINK_LIMIT) {
+    throw new Error(`Permits fell from ${before} to ${counted.length}. If that's right, rerun with ALLOW_SHRINK=1`)
+  }
+}
+
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'permits.json'), JSON.stringify(dataset))
 writeFileSync(join(out, 'heat.json'), JSON.stringify(heatRows))

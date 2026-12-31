@@ -2,11 +2,13 @@
   "name": "filmy",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.9.0",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "fetch-permits": "sh scripts/fetch-permits.sh",
     "fetch-geo": "sh scripts/fetch-geo.sh",
     "build-data": "node scripts/build-data.ts"
   },

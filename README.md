@@ -14,17 +14,29 @@ pnpm dev
 There is no database. A script turns the permit CSV into three static files in `public/data`, which the site loads.
 
 ```sh
-pnpm fetch-geo    # once per checkout: street and zip geometry from NYC Open Data
-pnpm build-data   # uses the newest data/Film_Permits_YYYYMMDD.csv
+pnpm fetch-geo      # street and zip geometry from NYC Open Data
+pnpm fetch-permits  # today's permits, from dataset tg4x-b46p
+pnpm build-data     # uses the newest data/Film_Permits_YYYYMMDD.csv
 ```
 
-A scheduled job only needs to save a new CSV under that name, run `pnpm build-data`, and redeploy. The CSV comes
-from [dataset tg4x-b46p](https://data.cityofnewyork.us/City-Government/Film-Permits/tg4x-b46p).
+GitHub Actions does this daily (`.github/workflows/site.yml`), commits `public/data` when it changes, and redeploys.
+You can also start it by hand from the repository's Actions tab. If a download looks wrong, such as far fewer
+permits than before, the job fails and the published data stays as it was.
+
+The city [releases permits about three months late](https://data.cityofnewyork.us/City-Government/Film-Permits/tg4x-b46p),
+and the site only counts complete months, so most of the visible change comes once a month.
+
 The script prints how many blocks it placed; `SHOW_MISSED=1 pnpm build-data` lists the ones it couldn't.
+
+## Hosting
+
+The same workflow publishes the site to GitHub Pages after every push to `main` and every data refresh. In a new
+repository, first set Settings > Pages > Source to "GitHub Actions".
 
 ## How permits are counted
 
-- Each permit counts once in every zip code it names. Visitors can filter by permit type; all types start on.
+- Each permit counts once in every zip code it names. Visitors can filter by permit type; only filming is on
+  to start.
 - A listed zip is ignored when every block on the permit was mapped and all are over a mile from it. (320 theater
   permits on East 11 Street also list East Harlem's zip.)
 - Only complete months are used. Permits with no start date are filed under the month they ended.

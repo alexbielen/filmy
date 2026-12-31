@@ -1,4 +1,4 @@
-const SHOOTING = 'Shooting Permit'
+export const SHOOTING = 'Shooting Permit'
 const LABELS: Record<string, string> = {
   [SHOOTING]: 'Filming',
   'Theater Load in and Load Outs': 'Theater',

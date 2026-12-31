@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import CityFacts from './CityFacts.vue'
-import { nounFor } from './permitTypes.ts'
+import { nounFor, SHOOTING } from './permitTypes.ts'
 import { summarize } from './stats.ts'
 import TypeFilter from './TypeFilter.vue'
 import type { Dataset } from './types.ts'
@@ -22,10 +22,10 @@ const stats = computed(() => data.value && summarize(data.value, new Set(types.v
 const noun = computed(() => nounFor(types.value.map((i) => data.value!.types[i])))
 const zipStats = computed(() => selected.value && stats.value?.zips[selected.value.zip])
 
-fetch('/data/permits.json')
+fetch(`${import.meta.env.BASE_URL}data/permits.json`)
   .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
   .then((d: Dataset) => {
-    types.value = d.types.map((_, i) => i)
+    types.value = [d.types.indexOf(SHOOTING)]
     data.value = d
   })
   .catch(() => (failed.value = true))

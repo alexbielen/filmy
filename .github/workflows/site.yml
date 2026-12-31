@@ -1,0 +1,73 @@
+name: Refresh data and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Daily. The city refreshes the dataset around 20:30 UTC.
+    - cron: '23 23 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency: site
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # A push only redeploys; the daily and manual runs also fetch new data.
+      - name: Download permits and street map
+        if: github.event_name != 'push'
+        run: |
+          pnpm fetch-permits &
+          permits=$!
+          pnpm fetch-geo
+          wait "$permits"
+
+      - run: pnpm build-data
+        if: github.event_name != 'push'
+      - run: pnpm test
+      - run: pnpm build
+
+      - name: Commit if anything changed
+        if: github.event_name != 'push'
+        run: |
+          git add public/data
+          if git diff --cached --quiet; then
+            echo "No new data to publish."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh film permit data"
+          git push
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

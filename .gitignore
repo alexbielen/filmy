@@ -4,3 +4,5 @@ dist
 .DS_Store
 # 38 MB, re-download with `pnpm fetch-geo`
 data/geo/centerline.json
+# Downloaded by `pnpm fetch-permits`; only the JSON built from them is committed.
+data/Film_Permits_*.csv

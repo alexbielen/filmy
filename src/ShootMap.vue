@@ -52,8 +52,8 @@ onMounted(async () => {
     const [style, zipData, heatRows] = await Promise.all([
       // The heat map still works without the street basemap.
       getJson<StyleSpecification>(BASEMAP).catch(() => BLANK),
-      getJson<Zips>('/data/zips.json'),
-      getJson<HeatRow[]>('/data/heat.json'),
+      getJson<Zips>(`${import.meta.env.BASE_URL}data/zips.json`),
+      getJson<HeatRow[]>(`${import.meta.env.BASE_URL}data/heat.json`),
     ])
     if (gone) return
     zips = zipData
