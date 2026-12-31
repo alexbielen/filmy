@@ -43,8 +43,12 @@ function inside([x, y]: Point, rings: number[][][]): boolean {
 const areaAt = (p: Point) => areas.features.find(({ geometry: g }) =>
   (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).some((rings) => inside(p, rings)))?.properties.modzcta
 
+// Trucks loading shows in and out of theaters. Nothing is filmed, so they're left out.
+const THEATER = 'Theater Load in and Load Outs'
 // Sorted so the same permits always produce the same files, whatever order they came in.
-const permits = parsePermits(readFileSync(csvPath, 'utf8')).sort((a, b) => Number(a.id) - Number(b.id))
+const permits = parsePermits(readFileSync(csvPath, 'utf8'))
+  .filter((p) => p.type !== THEATER)
+  .sort((a, b) => Number(a.id) - Number(b.id))
 
 // --- Place every permit's blocks on the street map ------------------------
 const index = new StreetIndex(centerline)
@@ -100,8 +104,8 @@ foldByMajority(permits.filter((p) => p.zips.length === 1)
 // --- Per-zip numbers ------------------------------------------------------
 const months = completeMonths(permits)
 const counted = permits.filter((p) => months.includes(permitMonth(p) ?? ''))
-// Some permits list a zip nowhere near their streets: every permit for one East 11
-// Street theater also names East Harlem's 10029. Drop a zip when all of a permit's
+// Some permits list a zip nowhere near their streets, such as every zip Broadway runs
+// through for a shoot on one stretch of it. Drop a zip when all of a permit's
 // blocks were mapped and none is within a mile of it. Nearer mismatches stay, since
 // parking isn't always held right where the shoot is.
 const FAR_METERS = 1609

@@ -35,10 +35,9 @@ repository, first set Settings > Pages > Source to "GitHub Actions".
 
 ## How permits are counted
 
-- Each permit counts once in every zip code it names. Visitors can filter by permit type; only filming is on
-  to start.
-- A listed zip is ignored when every block on the permit was mapped and all are over a mile from it. (320 theater
-  permits on East 11 Street also list East Harlem's zip.)
+- Each permit counts as one shoot, once in every zip code it names. Visitors can filter by permit type; all start on.
+- Theater load-in and load-out permits are left out, since nothing is being filmed.
+- A listed zip is ignored when every block on the permit was mapped and all are over a mile from it.
 - Only complete months are used. Permits with no start date are filed under the month they ended.
 - Comparisons use the median zip of all 177 zip code areas, including those with no permits. Length is the
   median permit's. A zip's own yearly and monthly rates are its total divided by the time covered.

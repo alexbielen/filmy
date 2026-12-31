@@ -3,20 +3,20 @@ import { computed } from 'vue'
 import { count, monthName, oneDecimal } from './format.ts'
 import type { Stats } from './types.ts'
 
-const { stats } = defineProps<{ stats: Stats; noun: string }>()
+const { stats } = defineProps<{ stats: Stats }>()
 const perMonth = computed(() => stats.city.medianTotal / stats.months.length)
 </script>
 
 <template>
   <section class="city">
     <p>
-      The median New York zip code gets <strong>{{ count(perMonth * 12) }} {{ noun }}s a year</strong>.
+      The median New York zip code gets <strong>{{ count(perMonth * 12) }} shoots a year</strong>.
       <template v-if="stats.city.medianHours !== null">
-        The median {{ noun }} lasts {{ oneDecimal(stats.city.medianHours) }} hours.
+        The median shoot lasts {{ oneDecimal(stats.city.medianHours) }} hours.
       </template>
     </p>
     <p>
-      The map shows {{ stats.mapped.toLocaleString() }} permits from {{ monthName(stats.months[0]) }} to
+      The map shows {{ stats.mapped.toLocaleString() }} shoots from {{ monthName(stats.months[0]) }} to
       {{ monthName(stats.months.at(-1)!) }}. Click any zip code to see its numbers.
     </p>
   </section>

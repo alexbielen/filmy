@@ -131,12 +131,12 @@ onBeforeUnmount(() => { gone = true; map?.remove() })
 </script>
 
 <template>
-  <section class="wrap" aria-label="Heat map of film permits in New York City">
+  <section class="wrap" aria-label="Heat map of film shoots in New York City">
     <div ref="el" class="canvas" />
     <p v-if="status === 'loading'" class="message">Loading map…</p>
     <p v-else-if="status === 'failed'" class="message" role="alert">The map didn't load. Reload the page to try again.</p>
     <div v-else class="legend">
-      <span>Fewer permits</span><i aria-hidden="true" /><span>More</span>
+      <span>Fewer shoots</span><i aria-hidden="true" /><span>More</span>
     </div>
   </section>
 </template>

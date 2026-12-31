@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, nextTick, ref, shallowRef, useTemplateRef } from 'vue'
 import CityFacts from './CityFacts.vue'
-import { nounFor, SHOOTING, typeInfo } from './permitTypes.ts'
+import { typeInfo } from './permitTypes.ts'
 import { summarize } from './stats.ts'
 import TypeFilter from './TypeFilter.vue'
 import type { Dataset } from './types.ts'
@@ -19,13 +19,12 @@ const selected = ref<{ zip: string; entered: string }>()
 const panel = useTemplateRef('panel')
 
 const stats = computed(() => data.value && summarize(data.value, new Set(types.value)))
-const noun = computed(() => nounFor(types.value.map((i) => data.value!.types[i])))
 const zipStats = computed(() => selected.value && stats.value?.zips[selected.value.zip])
 
 fetch(`${import.meta.env.BASE_URL}data/permits.json`)
   .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
   .then((d: Dataset) => {
-    types.value = [d.types.indexOf(SHOOTING)]
+    types.value = d.types.map((_, i) => i)
     data.value = d
   })
   .catch(() => (failed.value = true))
@@ -81,9 +80,9 @@ function clear() {
       <div v-else-if="stats" aria-live="polite">
         <ZipFacts
           v-if="selected && zipStats" :key="selected.entered" :zip="selected.zip" :entered="selected.entered"
-          :data="zipStats" :stats="stats" :noun="noun" @clear="clear"
+          :data="zipStats" :stats="stats" @clear="clear"
         />
-        <CityFacts v-else :stats="stats" :noun="noun" />
+        <CityFacts v-else :stats="stats" />
       </div>
 
       <details v-if="stats" class="method">
@@ -91,6 +90,7 @@ function clear() {
         <p>
           The numbers come from
           <a href="https://data.cityofnewyork.us/City-Government/Film-Permits/tg4x-b46p">NYC's film permit records</a>.
+          Each permit counts as one shoot. Theater load-ins are left out, since nothing is being filmed.
           A permit that covers several zip codes counts once in each, unless its streets are all over a mile from
           that zip.
         </p>
@@ -101,9 +101,9 @@ function clear() {
         </ul>
         <p>
           We compare with the median, the middle value when everything is lined up in order, because a few extremes
-          distort an average. A handful of zip codes get hundreds of permits a year while most get only a few, so an
-          average would make most neighborhoods look quiet. Lengths work the same way: some permits run for
-          weeks, but most last about a day or less. The median zip is the middle one of all
+          distort an average. A handful of zip codes get hundreds of shoots a year while most get only a few, so an
+          average would make most neighborhoods look quiet. Lengths work the same way: a few permits run for
+          a week or more, but most last less than a day. The median zip is the middle one of all
           {{ Object.keys(stats.zips).length }} zip code areas.
         </p>
         <p>

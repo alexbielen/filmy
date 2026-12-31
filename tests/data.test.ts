@@ -68,7 +68,7 @@ test('places a block between its two cross streets', () => {
 test('summarizes only the chosen permit types, using medians', () => {
   const data: Dataset = {
     months: Array.from({ length: 12 }, (_, i) => `2024-${String(i + 1).padStart(2, '0')}`),
-    types: ['Shooting Permit', 'Theater'],
+    types: ['Shooting Permit', 'Rigging Permit'],
     zips: [['11101', 'Queens'], ['10001', 'Manhattan'], ['10314', 'Staten Island']],
     aliases: { '11109': '11101' },
     permits: [
@@ -82,7 +82,7 @@ test('summarizes only the chosen permit types, using medians', () => {
   expect(filming.zips['11101'].monthly.slice(0, 2)).toEqual([2, 1])
   expect(filming.zips['10314']).toMatchObject({ total: 0, rank: 3, medianHours: null })
   expect(compareToCity(filming.zips['11101'], filming)).toEqual({ perYear: 3, perMonth: 0.25, cityPerYear: 1, cityPerMonth: 1 / 12 })
-  // One 400-hour load-in moves the mean to 141 hours, but the median only to 14.
+  // One 400-hour permit moves the mean to 141 hours, but the median only to 14.
   expect(summarize(data, new Set([0, 1])).zips['11101']).toMatchObject({ total: 4, medianHours: 14 })
   expect(summarize(data, new Set())).toMatchObject({ permits: 0, city: { medianTotal: 0, medianHours: null } })
 

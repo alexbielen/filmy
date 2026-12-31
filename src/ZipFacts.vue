@@ -5,12 +5,12 @@ import MonthlyChart from './MonthlyChart.vue'
 import type { Stats, ZipStats } from './types.ts'
 import { compareToCity } from './zip.ts'
 
-const { zip, entered, data, stats, noun } = defineProps<{ zip: string; entered: string; data: ZipStats; stats: Stats; noun: string }>()
+const { zip, entered, data, stats } = defineProps<{ zip: string; entered: string; data: ZipStats; stats: Stats }>()
 defineEmits<{ clear: [] }>()
 
 const c = computed(() => compareToCity(data, stats))
 const difference = computed(() => asShown(c.value.perYear) - asShown(c.value.cityPerYear))
-const plural = (n: string) => (n === '1' ? noun : `${noun}s`)
+const plural = (n: string) => (n === '1' ? 'shoot' : 'shoots')
 </script>
 
 <template>
@@ -51,7 +51,7 @@ const plural = (n: string) => (n === '1' ? noun : `${noun}s`)
           <dd><b>{{ oneDecimal(data.medianHours) }}</b> hours</dd>
           <dd v-if="stats.city.medianHours !== null" class="note">Citywide: {{ oneDecimal(stats.city.medianHours) }}</dd>
         </template>
-        <dd v-else>No timed {{ noun }}s</dd>
+        <dd v-else>No timed shoots</dd>
       </div>
     </dl>
 
@@ -60,7 +60,7 @@ const plural = (n: string) => (n === '1' ? noun : `${noun}s`)
       {{ monthName(stats.months[0]) }}.
     </p>
 
-    <MonthlyChart v-if="data.total" :months="stats.months" :values="data.monthly" :average="c.perMonth" :noun="noun" />
+    <MonthlyChart v-if="data.total" :months="stats.months" :values="data.monthly" :average="c.perMonth" />
   </section>
 </template>
 
