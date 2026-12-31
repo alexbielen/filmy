@@ -24,6 +24,8 @@ const NOT_A_ZIP = '99999'
 areas.features = areas.features.filter((f) => f.properties.modzcta !== NOT_A_ZIP)
 
 // --- Which area each mailing zip belongs to -------------------------------
+// Typos in the city's street file. Permits using them still count, but nobody can look them up.
+const NOT_REAL_ZIPS = new Set(['10400', '11465'])
 const areaOf = new Map<string, string>()
 for (const { properties: p } of areas.features) {
   for (const z of `${p.zcta},${p.label}`.match(/\d{5}/g) ?? []) areaOf.set(z, p.modzcta)
@@ -175,7 +177,7 @@ const dataset: Dataset = {
     const tally = boroughVotes.get(zip) ?? [1]
     return [zip, BOROUGH_NAMES[tally.indexOf(Math.max(...tally))]]
   }),
-  aliases: Object.fromEntries([...areaOf].filter(([z, area]) => z !== area)),
+  aliases: Object.fromEntries([...areaOf].filter(([z, area]) => z !== area && !NOT_REAL_ZIPS.has(z))),
   permits: counted.map((p) => {
     const hours = durationHours(p)
     return [

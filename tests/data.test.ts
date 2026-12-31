@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { completeMonths, durationHours, parseDate, parsePermits, permitMonth } from '../scripts/permits.ts'
 import { normalizeStreet, parseBlocks, resample, StreetIndex, type CenterlineRow } from '../scripts/streets.ts'
-import { compareToCity, findZip } from '../src/zip.ts'
+import { cleanZip, compareToCity, findZip } from '../src/zip.ts'
 import { summarize } from '../src/stats.ts'
 import type { Dataset } from '../src/types.ts'
 
@@ -86,6 +86,15 @@ test('summarizes only the chosen permit types, using medians', () => {
   expect(summarize(data, new Set([0, 1])).zips['11101']).toMatchObject({ total: 4, medianHours: 14 })
   expect(summarize(data, new Set())).toMatchObject({ permits: 0, city: { medianTotal: 0, medianHours: null } })
 
-  expect(findZip(' 11109 ', data)).toEqual({ zip: '11101', entered: '11109' })
-  expect(findZip('90210', data)).toBeNull()
+  expect(findZip('11109', data)).toEqual({ zip: '11101', entered: '11109' })
+  expect(findZip('', data)).toEqual({ error: expect.stringContaining('Enter a zip code') })
+  expect(findZip('1122', data)).toEqual({ error: expect.stringContaining('all five digits') })
+  expect(findZip('90210', data)).toEqual({ error: expect.stringContaining("isn't a New York City zip code") })
+  expect(findZip('11501', data)).toEqual({ error: expect.stringContaining("isn't a New York City zip code") })
+  expect(findZip('10008', data)).toEqual({ error: expect.stringContaining('PO box') })
+})
+
+test('keeps only the digits of a typed or pasted zip', () => {
+  expect(cleanZip(' 11222-1234')).toBe('11222')
+  expect(cleanZip('abc')).toBe('')
 })

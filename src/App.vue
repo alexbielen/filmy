@@ -5,7 +5,7 @@ import { typeInfo } from './permitTypes.ts'
 import { summarize } from './stats.ts'
 import TypeFilter from './TypeFilter.vue'
 import type { Dataset } from './types.ts'
-import { findZip } from './zip.ts'
+import { cleanZip, findZip } from './zip.ts'
 import ZipFacts from './ZipFacts.vue'
 
 const ShootMap = defineAsyncComponent(() => import('./ShootMap.vue'))
@@ -29,17 +29,18 @@ fetch(`${import.meta.env.BASE_URL}data/permits.json`)
   })
   .catch(() => (failed.value = true))
 
+function onInput(e: Event) {
+  const field = e.target as HTMLInputElement
+  // Set the field directly too: Vue won't re-render if only a rejected character changed.
+  field.value = input.value = cleanZip(field.value)
+}
+
 function lookUp() {
   if (!data.value) return
   const found = findZip(input.value, data.value)
-  if (found) {
-    selected.value = found
-    error.value = ''
-  } else {
-    error.value = /^\d{5}$/.test(input.value.trim())
-      ? `${input.value.trim()} isn't a New York City zip code we have data for.`
-      : 'Enter a five-digit zip code, like 11222.'
-  }
+  // Clear any earlier result, so a mistyped zip never sits above another zip's numbers.
+  selected.value = 'zip' in found ? found : undefined
+  error.value = 'error' in found ? found.error : ''
 }
 
 async function pickFromMap(zip: string) {
@@ -66,7 +67,7 @@ function clear() {
         <label for="zip">Your zip code</label>
         <div class="field">
           <input
-            id="zip" v-model="input" inputmode="numeric" autocomplete="postal-code" maxlength="5"
+            id="zip" :value="input" inputmode="numeric" autocomplete="postal-code" @input="onInput"
             :aria-invalid="!!error" aria-describedby="zip-error"
           />
           <button type="submit" :disabled="!data">Look up</button>
