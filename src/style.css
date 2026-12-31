@@ -6,8 +6,28 @@
   --ink-soft: #4f4812;
   --hot: #b3125f;
   --paper: #fff;
+  --headline: var(--ink);
+  --button: var(--ink);
+  --button-text: var(--notice);
+  --button-hover: #3a3617;
+  --hover: rgb(23 21 12 / 0.1);
   font: 400 1rem/1.45 'Overpass Variable', 'Highway Gothic', Arial, sans-serif;
   color: var(--ink);
+}
+/* Night mode: src/theme.ts sets data-theme from the device setting or the toggle. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --notice: #17150c;
+  --notice-rule: #57502c;
+  --ink: #f6f0d8;
+  --ink-soft: #c9c094;
+  --hot: #ffa726;
+  --paper: #2a2718;
+  --headline: #ffe03d;
+  --button: #ffe03d;
+  --button-text: #17150c;
+  --button-hover: #fff09a;
+  --hover: rgb(255 224 61 / 0.15);
 }
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--notice); }

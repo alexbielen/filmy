@@ -43,7 +43,7 @@ fieldset { margin: 20px 0 0; padding: 0; border: 0; }
 legend { margin-bottom: 2px; padding: 0; font-weight: 700; }
 .row { position: relative; }
 label { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 0.9375rem; cursor: pointer; }
-input { flex: none; width: 18px; height: 18px; margin: -2px 0 0; accent-color: var(--ink); }
+input { flex: none; width: 18px; height: 18px; margin: -2px 0 0; accent-color: var(--button); }
 .count { margin-left: auto; color: var(--ink-soft); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 [role='tooltip'] {
   position: absolute; z-index: 1; top: 100%; left: 26px; max-width: 280px; padding: 8px 12px 6px; border-radius: 4px;

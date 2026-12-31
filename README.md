@@ -35,7 +35,7 @@ repository, first set Settings > Pages > Source to "GitHub Actions".
 
 ## Accessibility
 
-The site aims for WCAG 2.2 AA. After `pnpm build`, `pnpm test:a11y` checks it at desktop and phone sizes with axe,
+The site aims for WCAG 2.2 AA. After `pnpm build`, `pnpm test:a11y` checks it at desktop and phone sizes, day and night, with axe,
 plus tests for focus, screen reader announcements, target size, narrow screens and text spacing. It needs Google
 Chrome, and the site isn't deployed if it fails. Automated checks can't find everything, so also try changes with a
 keyboard and a screen reader.

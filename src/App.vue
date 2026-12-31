@@ -4,6 +4,7 @@ import CityFacts from './CityFacts.vue'
 import { asShown, count, oneDecimal } from './format.ts'
 import { typeInfo } from './permitTypes.ts'
 import { summarize } from './stats.ts'
+import NightToggle from './NightToggle.vue'
 import TypeFilter from './TypeFilter.vue'
 import type { Dataset } from './types.ts'
 import { cleanZip, compareToCity, findZip } from './zip.ts'
@@ -92,7 +93,10 @@ function clear() {
 <template>
   <div class="layout">
     <main ref="panel" class="panel">
-      <h1>How often does your neighborhood get filmed?</h1>
+      <header>
+        <h1>How often does your neighborhood get filmed?</h1>
+        <NightToggle />
+      </header>
 
       <form novalidate @submit.prevent="lookUp">
         <label for="zip">Your zip code</label>
@@ -148,7 +152,8 @@ function clear() {
 <style scoped>
 .layout { display: grid; grid-template-columns: minmax(360px, 420px) minmax(0, 1fr); height: 100dvh; }
 .panel { overflow-y: auto; padding: 28px 28px 32px; background: var(--notice); }
-h1 { font-size: 2rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
+header { display: flex; justify-content: space-between; gap: 8px; }
+h1 { color: var(--headline); font-size: 2rem; font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; text-wrap: balance; }
 form { margin-top: 24px; }
 label { display: block; margin-bottom: 6px; font-weight: 700; }
 .field { display: flex; gap: 8px; }
@@ -157,10 +162,10 @@ input {
   background: var(--paper); font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums;
 }
 button[type='submit'] {
-  height: 48px; padding: 3px 20px 0; border: 0; border-radius: 4px; background: var(--ink); color: var(--notice);
+  height: 48px; padding: 3px 20px 0; border: 0; border-radius: 4px; background: var(--button); color: var(--button-text);
   font-weight: 800; cursor: pointer;
 }
-button[type='submit']:hover { background: #3a3617; }
+button[type='submit']:hover { background: var(--button-hover); }
 button[type='submit']:disabled { opacity: 0.6; cursor: default; }
 .error { font-weight: 700; }
 .error:not(:empty) { margin-top: 8px; }

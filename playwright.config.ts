@@ -11,6 +11,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { viewport: { width: 1280, height: 900 } } },
     { name: 'phone', use: { ...devices['Pixel 7'], channel: 'chrome' } },
+    { name: 'desktop night', use: { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' } },
+    { name: 'phone night', use: { ...devices['Pixel 7'], channel: 'chrome', colorScheme: 'dark' } },
   ],
   webServer: { command: 'pnpm preview --port 4173 --strictPort', url: 'http://localhost:4173', reuseExistingServer: false },
 })

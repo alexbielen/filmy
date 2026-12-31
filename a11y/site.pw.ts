@@ -92,3 +92,24 @@ test('stays readable with WCAG text spacing', async ({ page }) => {
       .map((e) => e.textContent?.trim()))
   expect(cut).toEqual([])
 })
+
+test('night mode follows the device, and the toggle overrides it', async ({ page }) => {
+  const toggle = page.getByRole('switch', { name: 'Night mode' })
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
+  const deviceIsDark = await page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)
+  const [same, other] = deviceIsDark ? ['dark', 'light'] : ['light', 'dark']
+  await expect(toggle).toHaveAttribute('aria-checked', String(deviceIsDark))
+  expect(await theme()).toBe(same)
+
+  await toggle.press('Space')
+  await expect(toggle).toHaveAttribute('aria-checked', String(!deviceIsDark))
+  expect(await theme()).toBe(other)
+  await page.reload()
+  await expect(toggle).toHaveAttribute('aria-checked', String(!deviceIsDark))
+
+  // Back to the device's setting, so it follows the device again.
+  await toggle.click()
+  expect(await theme()).toBe(same)
+  await page.emulateMedia({ colorScheme: deviceIsDark ? 'light' : 'dark' })
+  await expect(toggle).toHaveAttribute('aria-checked', String(!deviceIsDark))
+})

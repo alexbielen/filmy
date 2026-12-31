@@ -73,7 +73,7 @@ h2 { font-size: 1.125rem; font-weight: 700; }
 }
 .hero { font-size: 1.375rem; font-weight: 700; line-height: 1.2; text-wrap: balance; }
 .versus { margin-top: 4px; font-size: 1.125rem; }
-.number { display: block; font-size: 6rem; font-weight: 900; line-height: 0.95; letter-spacing: -0.04em; }
+.number { display: block; color: var(--headline); font-size: 6rem; font-weight: 900; line-height: 0.95; letter-spacing: -0.04em; }
 dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 dt { font-size: 0.875rem; font-weight: 700; }
 dd b { font-size: 1.5rem; font-weight: 800; }
