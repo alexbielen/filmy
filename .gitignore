@@ -1,0 +1,6 @@
+node_modules
+dist
+.direnv
+.DS_Store
+# 38 MB, re-download with `pnpm fetch-geo`
+data/geo/centerline.json

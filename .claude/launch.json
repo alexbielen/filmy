@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "filmy", "runtimeExecutable": "nix", "runtimeArgs": ["develop", "path:.", "-c", "pnpm", "dev", "--port", "5173", "--strictPort"], "port": 5173 }
+  ]
+}
