@@ -3,6 +3,7 @@ import type { FeatureCollection, Point, Polygon, MultiPolygon } from 'geojson'
 import { type ExpressionSpecification, LngLatBounds, Map as MapLibre, NavigationControl, setWorkerUrl, type StyleSpecification } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { HEAT_COLORS, heatSteps, STEP_RATIO } from './heatScale.ts'
 import type { HeatRow } from './types.ts'
 
 setWorkerUrl(workerUrl)
@@ -36,9 +37,9 @@ const heatWeight = (): ExpressionSpecification => ['+', 0, ...types.map((i): Exp
 
 function showSelected() {
   if (!map || !zips || status.value !== 'ready') return
-  const filter = ['==', ['get', 'zip'], selected ?? ''] as ['==', ['get', string], string]
-  map.setFilter('zip-selected-fill', filter)
-  map.setFilter('zip-selected-line', filter)
+  map.setFilter('zip-selected-line', ['==', ['get', 'zip'], selected ?? ''])
+  map.setFilter('zip-others', ['!=', ['get', 'zip'], selected ?? ''])
+  map.setLayoutProperty('zip-others', 'visibility', selected ? 'visible' : 'none')
   const area = zips.features.find((f) => f.properties.zip === selected)
   if (!area) return void map.fitBounds(NYC, { duration: duration() })
   const bounds = new LngLatBounds()
@@ -80,24 +81,30 @@ onMounted(async () => {
 function addLayers(heat: FeatureCollection<Point>) {
   const m = map!
   // Keep street and place names readable on top of the heat.
-  const firstLabel = m.getStyle().layers.find((l) => l.type === 'symbol')?.id
+  const labels = m.getStyle().layers.filter((l) => l.type === 'symbol')
+  const firstLabel = labels[0]?.id
+  for (const { id } of labels.filter((l) => l.id.startsWith('highway-name'))) {
+    m.setPaintProperty(id, 'text-color', '#2b2a26')
+    m.setPaintProperty(id, 'text-halo-color', 'rgba(255,255,255,0.9)')
+    m.setPaintProperty(id, 'text-halo-width', 1.6)
+  }
   m.addSource('zips', { type: 'geojson', data: zips! })
   m.addSource('heat', { type: 'geojson', data: heat })
   m.addLayer({ id: 'zip-hit', type: 'fill', source: 'zips', paint: { 'fill-opacity': 0 } }, firstLabel)
-  m.addLayer({
-    id: 'zip-selected-fill', type: 'fill', source: 'zips', filter: ['==', ['get', 'zip'], ''],
-    paint: { 'fill-color': '#ffe03d', 'fill-opacity': 0.45 },
-  }, firstLabel)
   m.addLayer({
     id: 'heat', type: 'heatmap', source: 'heat',
     paint: {
       'heatmap-weight': heatWeight(),
       'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 9, 7, 12, 16, 15, 42, 17, 110],
       'heatmap-intensity': ['interpolate', ['exponential', 2], ['zoom'], 9, 0.01, 12, 0.07, 15, 0.45, 17, 0.9],
-      'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
-        0, 'rgba(240,128,176,0)', 0.012, 'rgba(240,128,176,0.35)', 0.1, 'rgba(226,75,142,0.65)',
-        0.4, 'rgba(179,18,95,0.82)', 1, 'rgba(92,4,48,0.92)'],
+      'heatmap-color': ['step', ['heatmap-density'], 'rgba(0,0,0,0)', ...heatSteps] as ExpressionSpecification,
+      'heatmap-opacity': 0.85,
     },
+  }, firstLabel)
+  // Fade everything outside the selected zip; tinting the zip itself would shift its heat colors.
+  m.addLayer({
+    id: 'zip-others', type: 'fill', source: 'zips', layout: { visibility: 'none' },
+    paint: { 'fill-color': '#f2f3f0', 'fill-opacity': 0.6, 'fill-antialias': false },
   }, firstLabel)
   m.addLayer({
     id: 'zip-lines', type: 'line', source: 'zips',
@@ -129,7 +136,10 @@ onBeforeUnmount(() => { gone = true; map?.remove() })
     <p v-if="status === 'loading'" class="message">Loading map…</p>
     <p v-else-if="status === 'failed'" class="message" role="alert">The map didn't load. Reload the page to try again.</p>
     <div v-else class="legend">
-      <span>Fewer permits</span><i aria-hidden="true" /><span>More</span>
+      <span>Fewer permits</span>
+      <span class="steps" aria-hidden="true"><i v-for="c in HEAT_COLORS" :key="c" :style="{ background: c }" /></span>
+      <span>More</span>
+      <span class="scale">Each step is about {{ STEP_RATIO }}× the one before</span>
     </div>
   </section>
 </template>
@@ -139,11 +149,10 @@ onBeforeUnmount(() => { gone = true; map?.remove() })
 .canvas { position: absolute; inset: 0; }
 .message { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; }
 .legend {
-  position: absolute; top: 12px; left: 12px; display: flex; align-items: center; gap: 8px; padding: 8px 12px 6px;
+  position: absolute; top: 12px; left: 12px; display: grid; grid-template-columns: repeat(3, auto); align-items: center; gap: 2px 8px; padding: 8px 12px 6px;
   border-radius: 4px; background: var(--paper); font-size: 0.875rem;
 }
-.legend i {
-  width: 96px; height: 10px; margin-top: -2px; border-radius: 2px;
-  background: linear-gradient(90deg, #f7d3e2, #e24b8e, #b3125f, #5c0430);
-}
+.steps { display: flex; margin-top: -2px; }
+.steps i { width: 20px; height: 12px; }
+.scale { grid-column: 1 / -1; color: #55534a; font-size: 0.8125rem; }
 </style>
