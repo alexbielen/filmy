@@ -98,12 +98,12 @@ function clear() {
   <div class="layout">
     <main ref="panel" class="panel">
       <header>
-        <h1>How often does your neighborhood get filmed?</h1>
+        <h1>How often does your NYC neighborhood get filmed?</h1>
         <NightToggle />
       </header>
 
       <form novalidate @submit.prevent="lookUp">
-        <label for="zip">Your zip code</label>
+        <label for="zip">Your NYC zip code</label>
         <div class="field">
           <input
             id="zip" ref="zipField" :value="input" inputmode="numeric" autocomplete="postal-code" @input="onInput"

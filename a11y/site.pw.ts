@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test'
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
-const zipField = (page: Page) => page.getByLabel('Your zip code')
+const zipField = (page: Page) => page.getByLabel('Your NYC zip code')
 
 async function lookUp(page: Page, zip: string) {
   await zipField(page).fill(zip)
