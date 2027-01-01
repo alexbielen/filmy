@@ -119,3 +119,30 @@ test('night mode follows the device, and the toggle overrides it', async ({ page
   await page.emulateMedia({ colorScheme: deviceIsDark ? 'light' : 'dark' })
   await expect(toggle).toHaveAttribute('aria-checked', String(!deviceIsDark))
 })
+
+test('looking up the same zip again recenters the map', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await lookUp(page, '11222')
+  const canvas = page.locator('.maplibregl-canvas')
+  const picture = async () => (await canvas.screenshot()).toString('base64')
+  /** Share of pixels that clearly changed. */
+  const changed = async (before: string) => page.evaluate(async (pictures) => {
+    const [a, b] = await Promise.all(pictures.map(async (base64) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${base64}`
+      await image.decode()
+      const draw = new OffscreenCanvas(image.width, image.height).getContext('2d')!
+      draw.drawImage(image, 0, 0)
+      return draw.getImageData(0, 0, image.width, image.height).data
+    }))
+    return a.filter((value, i) => Math.abs(value - b[i]) > 40).length / a.length
+  }, [before, await picture()])
+
+  await page.waitForTimeout(1000)
+  const centered = await picture()
+  await page.getByRole('button', { name: 'Zoom out' }).click()
+  await page.waitForTimeout(500)
+  expect(await changed(centered)).toBeGreaterThan(0.05)
+  await page.getByRole('button', { name: 'Look up' }).click()
+  await expect.poll(() => changed(centered)).toBeLessThan(0.005)
+})

@@ -180,6 +180,8 @@ function addLayers() {
   if (selected) showSelected()
 }
 
+defineExpose({ showSelected })
+
 watch(() => selected, showSelected)
 watch([() => types, () => rates], () => { if (map?.getLayer('heat')) paintHeat() })
 watch(look, async (l) => {

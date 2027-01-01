@@ -20,6 +20,7 @@ const error = ref('')
 const selected = ref<{ zip: string; entered: string }>()
 const panel = useTemplateRef('panel')
 const zipField = useTemplateRef('zipField')
+const map = useTemplateRef<{ showSelected: () => void }>('map')
 
 const stats = computed(() => data.value && summarize(data.value, new Set(types.value)))
 const zipStats = computed(() => selected.value && stats.value?.zips[selected.value.zip])
@@ -75,6 +76,13 @@ function lookUp() {
   if (error.value) zipField.value?.focus()
 }
 
+function submit() {
+  const before = selected.value?.zip
+  lookUp()
+  // The map moves by itself to a new zip. For the same one, go back in case it was moved or zoomed.
+  if (before && selected.value?.zip === before) map.value?.showSelected()
+}
+
 async function pickFromMap(zip: string) {
   input.value = zip
   lookUp()
@@ -102,7 +110,7 @@ function clear() {
         <NightToggle />
       </header>
 
-      <form novalidate @submit.prevent="lookUp">
+      <form novalidate @submit.prevent="submit">
         <label for="zip">Your NYC zip code</label>
         <div class="field">
           <input
@@ -149,7 +157,7 @@ function clear() {
         </p>
       </details>
     </main>
-    <ShootMap class="map" :selected="selected?.zip" :types="types" :rates="rates" :summary="mapSummary" @pick="pickFromMap" />
+    <ShootMap ref="map" class="map" :selected="selected?.zip" :types="types" :rates="rates" :summary="mapSummary" @pick="pickFromMap" />
   </div>
 </template>
 
