@@ -19,7 +19,7 @@ test.beforeEach(async ({ page }) => {
   // The site works without the street basemap, so tests don't depend on someone else's server.
   await page.route('**/tiles.openfreemap.org/**', (r) => r.abort())
   await page.goto('/')
-  await page.getByText('Fewer film shoots').waitFor()
+  await page.locator('.legend').waitFor()
 })
 
 test('has no automatically detectable WCAG 2.2 AA violations', async ({ page }) => {
@@ -82,6 +82,12 @@ test('fits a 320 pixel wide screen without sideways scrolling', async ({ page })
   await page.setViewportSize({ width: 320, height: 640 })
   await lookUp(page, '11222')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  // The map's legend and zoom buttons share a corner, both for the city and for one zip.
+  const gap = () => page.evaluate(() =>
+    document.querySelector('.maplibregl-ctrl-group')!.getBoundingClientRect().left - document.querySelector('.legend')!.getBoundingClientRect().right)
+  expect(await gap()).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Clear' }).click()
+  expect(await gap()).toBeGreaterThan(0)
 })
 
 test('stays readable with WCAG text spacing', async ({ page }) => {

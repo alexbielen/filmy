@@ -39,6 +39,10 @@ const announcement = computed(() => {
     + `${versus}. Rank ${zipStats.value.rank} of ${Object.keys(stats.value.zips).length}.`
 })
 
+/** Film shoots a year in each zip, for shading the map. */
+const rates = computed(() => Object.fromEntries(Object.entries(stats.value?.zips ?? {})
+  .map(([zip, z]) => [zip, (z.total / stats.value!.months.length) * 12])))
+
 /** The map's main message in words, for people who can't see it. */
 const mapSummary = computed(() => {
   if (!stats.value || !types.value.length) return ''
@@ -145,7 +149,7 @@ function clear() {
         </p>
       </details>
     </main>
-    <ShootMap class="map" :selected="selected?.zip" :types="types" :summary="mapSummary" @pick="pickFromMap" />
+    <ShootMap class="map" :selected="selected?.zip" :types="types" :rates="rates" :summary="mapSummary" @pick="pickFromMap" />
   </div>
 </template>
 

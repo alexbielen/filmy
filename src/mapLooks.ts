@@ -4,6 +4,8 @@ export type Look = {
   basemap: string
   /** Shown if the basemap can't be loaded. */
   background: string
+  /** Shade whole zips by film shoots a year, and only show heat inside a selected zip, on that zip's own scale. */
+  zipShades?: [atLeast: number, color: string][]
   /** Heat colors from no shoots to the most, by heat map density. */
   heat: [density: number, color: string][]
   /** Draw streets over the heat instead of under it. */
@@ -18,11 +20,13 @@ export type Look = {
 export const DAY: Look = {
   basemap: 'https://tiles.openfreemap.org/styles/positron',
   background: '#eceeef',
+  zipShades: [[0, '#fff1ad'], [5, '#b5e0b3'], [15, '#55b7b3'], [50, '#2a7bab'], [150, '#27428a'], [300, '#141a4a']],
+  // The same colors, for the heat inside a zip.
   heat: [
-    [0, 'rgba(240,128,176,0)'], [0.012, 'rgba(240,128,176,0.35)'], [0.1, 'rgba(226,75,142,0.65)'],
-    [0.4, 'rgba(179,18,95,0.82)'], [1, 'rgba(92,4,48,0.92)'],
+    [0, 'rgba(255,241,173,0)'], [0.01, 'rgba(255,236,150,0.85)'], [0.05, 'rgba(181,224,179,0.9)'], [0.13, 'rgba(85,183,179,0.92)'],
+    [0.3, 'rgba(42,123,171,0.94)'], [0.6, 'rgba(39,66,138,0.96)'], [1, 'rgba(20,26,74,0.98)'],
   ],
-  streetsOnTop: false,
+  streetsOnTop: true,
   outline: '#17150c', fade: '#f2f3f0', streetName: '#2b2a26', streetNameHalo: 'rgba(255,255,255,0.9)',
 }
 
@@ -47,6 +51,12 @@ export function tuneBasemap(style: StyleSpecification, look: Look): StyleSpecifi
     ...style,
     layers: style.layers.filter((l) => !(dark && l.id === 'highway_name_motorway')).map((l) => {
       if (dark && l.id === 'water' && l.type === 'fill') return { ...l, paint: { ...l.paint, 'fill-color': '#1c2733' } }
+      // MapLibre paints solid fills first, under any heat map; a hair of transparency keeps water on top.
+      if (look.zipShades && l.id === 'water' && l.type === 'fill') return { ...l, paint: { ...l.paint, 'fill-opacity': 0.999 } }
+      // Thin out streets in the city view, where they'd bleach the shading.
+      if (look.zipShades && l.type === 'line' && /^(tunnel|bridge|highway|road)/.test(l.id)) {
+        return { ...l, paint: { ...l.paint, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.2, 13, 1] } }
+      }
       if (l.type !== 'symbol') return l
       if (/^highway[-_]name/.test(l.id)) {
         return { ...l, paint: { ...l.paint, 'text-color': look.streetName, 'text-halo-color': look.streetNameHalo, 'text-halo-width': 1.6 } }
