@@ -4,6 +4,10 @@ export default defineConfig({
   testDir: 'a11y',
   testMatch: '*.pw.ts',
   fullyParallel: true,
+  // Chrome sometimes hangs while opening more windows than this at once.
+  workers: 3,
+  // A hiccup on GitHub's side shouldn't block the daily data refresh.
+  retries: process.env.CI ? 1 : 0,
   forbidOnly: !!process.env.CI,
   reporter: 'list',
   // Uses the Chrome that's already installed, on your machine and on GitHub's runners.
