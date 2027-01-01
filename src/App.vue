@@ -18,7 +18,6 @@ const failed = ref(false)
 const input = ref('')
 const error = ref('')
 const selected = ref<{ zip: string; entered: string }>()
-const panel = useTemplateRef('panel')
 const zipField = useTemplateRef('zipField')
 const map = useTemplateRef<{ showSelected: () => void }>('map')
 
@@ -84,13 +83,13 @@ function submit() {
 }
 
 async function pickFromMap(zip: string) {
+  const mapTop = () => document.querySelector('.map')!.getBoundingClientRect().top
+  const before = mapTop()
   input.value = zip
   lookUp()
   await nextTick()
-  // On phones the panel sits above the map, so bring the answer into view.
-  if (matchMedia('(max-width: 800px)').matches) panel.value?.scrollIntoView({
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    })
+  // On phones the panel above the map changes height. Scroll by the same amount so the map stays put.
+  scrollBy({ top: mapTop() - before, behavior: 'instant' })
 }
 
 function clear() {
@@ -104,7 +103,7 @@ function clear() {
 
 <template>
   <div class="layout">
-    <main ref="panel" class="panel">
+    <main class="panel">
       <header>
         <h1>How often does your NYC neighborhood get filmed?</h1>
         <NightToggle />
@@ -188,7 +187,8 @@ button[type='submit']:disabled { opacity: 0.6; cursor: default; }
 .method ul { display: grid; gap: 4px; margin: 10px 0 0; padding-left: 18px; }
 .method a { color: inherit; }
 @media (max-width: 800px) {
-  .layout { display: block; height: auto; }
+  /* pickFromMap keeps the map in place itself; not every browser does this, and doing it twice would jump. */
+  .layout { display: block; height: auto; overflow-anchor: none; }
   .panel { padding: 24px 20px; overflow: visible; }
   .map { height: 80svh; }
 }

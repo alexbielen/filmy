@@ -146,3 +146,18 @@ test('looking up the same zip again recenters the map', async ({ page }) => {
   await page.getByRole('button', { name: 'Look up' }).click()
   await expect.poll(() => changed(centered)).toBeLessThan(0.005)
 })
+
+test('tapping the map on a narrow screen leaves the page where it was', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 })
+  const map = page.locator('.map')
+  await map.evaluate((e) => e.scrollIntoView({ block: 'end' }))
+  await page.waitForTimeout(500)
+  const top = () => map.evaluate((e) => Math.round(e.getBoundingClientRect().top))
+  const before = await top()
+  // A little southeast of the middle, which is the East River.
+  const { width, height } = (await map.boundingBox())!
+  await map.locator('canvas').click({ position: { x: width / 2 + 20, y: height / 2 + 25 } })
+  await expect(page.getByRole('status')).toHaveText(/^\d{5}, /)
+  await page.waitForTimeout(1000)
+  expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
+})
